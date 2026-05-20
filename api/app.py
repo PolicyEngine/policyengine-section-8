@@ -337,9 +337,10 @@ try:
         .env({"POLICYENGINE_BYPASS_CERTIFICATION": "1"})
     )
 
-    modal_app = modal.App("policyengine-section-8-api", image=image)
+    # Modal CLI expects the App to be assigned to ``app``.
+    app = modal.App("policyengine-section-8-api", image=image)
 
-    @modal_app.function(
+    @app.function(
         cpu=2,
         memory=4096,
         min_containers=0,
@@ -350,4 +351,4 @@ try:
         return build_api()
 
 except ImportError:
-    modal_app = None
+    app = None
