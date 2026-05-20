@@ -1,0 +1,5 @@
+policyengine==4.8.0
+policyengine-us==1.696.0
+policyengine-core>=3.26.1
+policyengine-us-data
+numpy

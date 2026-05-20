@@ -1,0 +1,437 @@
+{
+  "year": 2026,
+  "aggregate": {
+    "total_voucher_spending": 166410797056.0,
+    "households_assisted": 25373856.0,
+    "avg_voucher_assisted": 6558.356642995058
+  },
+  "poverty": {
+    "poverty_rate_baseline": 0.22721551358699799,
+    "poverty_rate_no_voucher": 0.2429070770740509,
+    "poverty_rate_reduction": 0.015691563487052917,
+    "deep_poverty_baseline": 0.0729944184422493,
+    "deep_poverty_no_voucher": 0.11387846618890762,
+    "deep_poverty_reduction": 0.040884047746658325
+  },
+  "deciles": [
+    {
+      "decile": 1,
+      "avg_voucher": 2738.91977297795,
+      "share_assisted": 0.33277037739753723,
+      "households": 16183450.0
+    },
+    {
+      "decile": 2,
+      "avg_voucher": 2521.843945741162,
+      "share_assisted": 0.3780010938644409,
+      "households": 16173144.0
+    },
+    {
+      "decile": 3,
+      "avg_voucher": 2630.8755996073232,
+      "share_assisted": 0.3603966534137726,
+      "households": 15770738.0
+    },
+    {
+      "decile": 4,
+      "avg_voucher": 805.3592716129414,
+      "share_assisted": 0.21789929270744324,
+      "households": 16618527.0
+    },
+    {
+      "decile": 5,
+      "avg_voucher": 998.6468478970493,
+      "share_assisted": 0.1648448258638382,
+      "households": 16087847.0
+    },
+    {
+      "decile": 6,
+      "avg_voucher": 512.8416769261506,
+      "share_assisted": 0.09755176305770874,
+      "households": 16227262.0
+    },
+    {
+      "decile": 7,
+      "avg_voucher": 125.35315857365119,
+      "share_assisted": 0.02062709629535675,
+      "households": 16247302.0
+    },
+    {
+      "decile": 8,
+      "avg_voucher": 0.0,
+      "share_assisted": 0.0,
+      "households": 16215183.0
+    },
+    {
+      "decile": 9,
+      "avg_voucher": 0.0,
+      "share_assisted": 0.0,
+      "households": 16214420.0
+    },
+    {
+      "decile": 10,
+      "avg_voucher": 0.0,
+      "share_assisted": 0.0,
+      "households": 16197550.0
+    }
+  ],
+  "states": [
+    {
+      "state": "6.0",
+      "households_assisted": 4659869.0,
+      "total_voucher_spending": 39974105088.0,
+      "avg_voucher_assisted": 8578.375,
+      "share_assisted": 0.25451570526209083
+    },
+    {
+      "state": "12.0",
+      "households_assisted": 2911428.0,
+      "total_voucher_spending": 21880350720.0,
+      "avg_voucher_assisted": 7515.3330078125,
+      "share_assisted": 0.24948005494095407
+    },
+    {
+      "state": "36.0",
+      "households_assisted": 2069445.375,
+      "total_voucher_spending": 11454181376.0,
+      "avg_voucher_assisted": 5534.90380859375,
+      "share_assisted": 0.22343131046813308
+    },
+    {
+      "state": "48.0",
+      "households_assisted": 1675359.75,
+      "total_voucher_spending": 10876774400.0,
+      "avg_voucher_assisted": 6492.2021484375,
+      "share_assisted": 0.11887226225011853
+    },
+    {
+      "state": "25.0",
+      "households_assisted": 958951.25,
+      "total_voucher_spending": 6541944832.0,
+      "avg_voucher_assisted": 6821.978515625,
+      "share_assisted": 0.27473983980334615
+    },
+    {
+      "state": "51.0",
+      "households_assisted": 959223.25,
+      "total_voucher_spending": 6438563840.0,
+      "avg_voucher_assisted": 6712.2685546875,
+      "share_assisted": 0.21852315914590772
+    },
+    {
+      "state": "34.0",
+      "households_assisted": 690952.125,
+      "total_voucher_spending": 6001150464.0,
+      "avg_voucher_assisted": 8685.3349609375,
+      "share_assisted": 0.16562164194434584
+    },
+    {
+      "state": "17.0",
+      "households_assisted": 715541.6875,
+      "total_voucher_spending": 5772239872.0,
+      "avg_voucher_assisted": 8066.951171875,
+      "share_assisted": 0.10808765594569074
+    },
+    {
+      "state": "53.0",
+      "households_assisted": 559789.75,
+      "total_voucher_spending": 4994831872.0,
+      "avg_voucher_assisted": 8922.6923828125,
+      "share_assisted": 0.14086913544892132
+    },
+    {
+      "state": "13.0",
+      "households_assisted": 770171.875,
+      "total_voucher_spending": 3791486976.0,
+      "avg_voucher_assisted": 4922.91015625,
+      "share_assisted": 0.14432636320731426
+    },
+    {
+      "state": "8.0",
+      "households_assisted": 608466.875,
+      "total_voucher_spending": 3650809344.0,
+      "avg_voucher_assisted": 6000.01318359375,
+      "share_assisted": 0.20577335595554377
+    },
+    {
+      "state": "26.0",
+      "households_assisted": 633882.6875,
+      "total_voucher_spending": 3484982272.0,
+      "avg_voucher_assisted": 5497.8349609375,
+      "share_assisted": 0.13039750674556558
+    },
+    {
+      "state": "39.0",
+      "households_assisted": 474737.34375,
+      "total_voucher_spending": 2853705216.0,
+      "avg_voucher_assisted": 6011.12451171875,
+      "share_assisted": 0.08216973053840912
+    },
+    {
+      "state": "47.0",
+      "households_assisted": 439601.25,
+      "total_voucher_spending": 2841404928.0,
+      "avg_voucher_assisted": 6463.59619140625,
+      "share_assisted": 0.1140356144974237
+    },
+    {
+      "state": "42.0",
+      "households_assisted": 373936.375,
+      "total_voucher_spending": 2769000192.0,
+      "avg_voucher_assisted": 7405.00341796875,
+      "share_assisted": 0.05921019712908357
+    },
+    {
+      "state": "1.0",
+      "households_assisted": 456381.21875,
+      "total_voucher_spending": 2688363264.0,
+      "avg_voucher_assisted": 5890.60888671875,
+      "share_assisted": 0.19551773794575403
+    },
+    {
+      "state": "55.0",
+      "households_assisted": 327363.4375,
+      "total_voucher_spending": 2553192448.0,
+      "avg_voucher_assisted": 7799.259765625,
+      "share_assisted": 0.10928687026485079
+    },
+    {
+      "state": "45.0",
+      "households_assisted": 455066.5625,
+      "total_voucher_spending": 2315672576.0,
+      "avg_voucher_assisted": 5088.64599609375,
+      "share_assisted": 0.15744089153866014
+    },
+    {
+      "state": "37.0",
+      "households_assisted": 757733.125,
+      "total_voucher_spending": 2252671488.0,
+      "avg_voucher_assisted": 2972.908935546875,
+      "share_assisted": 0.14229591091317043
+    },
+    {
+      "state": "41.0",
+      "households_assisted": 251181.15625,
+      "total_voucher_spending": 2125386368.0,
+      "avg_voucher_assisted": 8461.5673828125,
+      "share_assisted": 0.12526505339655156
+    },
+    {
+      "state": "4.0",
+      "households_assisted": 348795.0625,
+      "total_voucher_spending": 2007386240.0,
+      "avg_voucher_assisted": 5755.20263671875,
+      "share_assisted": 0.09539156563076377
+    },
+    {
+      "state": "11.0",
+      "households_assisted": 155231.140625,
+      "total_voucher_spending": 1863738624.0,
+      "avg_voucher_assisted": 12006.2158203125,
+      "share_assisted": 0.36392049627555234
+    },
+    {
+      "state": "32.0",
+      "households_assisted": 160078.515625,
+      "total_voucher_spending": 1567769216.0,
+      "avg_voucher_assisted": 9793.751953125,
+      "share_assisted": 0.11411855245675646
+    },
+    {
+      "state": "40.0",
+      "households_assisted": 471234.75,
+      "total_voucher_spending": 1290312704.0,
+      "avg_voucher_assisted": 2738.152587890625,
+      "share_assisted": 0.22812195758210252
+    },
+    {
+      "state": "24.0",
+      "households_assisted": 159876.921875,
+      "total_voucher_spending": 1187556480.0,
+      "avg_voucher_assisted": 7427.94189453125,
+      "share_assisted": 0.05477236617032108
+    },
+    {
+      "state": "15.0",
+      "households_assisted": 100755.2421875,
+      "total_voucher_spending": 1157180928.0,
+      "avg_voucher_assisted": 11485.0693359375,
+      "share_assisted": 0.17851583708553287
+    },
+    {
+      "state": "20.0",
+      "households_assisted": 231285.6875,
+      "total_voucher_spending": 1127829632.0,
+      "avg_voucher_assisted": 4876.3486328125,
+      "share_assisted": 0.16772867862886193
+    },
+    {
+      "state": "18.0",
+      "households_assisted": 507604.6875,
+      "total_voucher_spending": 1118474496.0,
+      "avg_voucher_assisted": 2203.43603515625,
+      "share_assisted": 0.16305006403414127
+    },
+    {
+      "state": "49.0",
+      "households_assisted": 110382.34375,
+      "total_voucher_spending": 1054866752.0,
+      "avg_voucher_assisted": 9556.48046875,
+      "share_assisted": 0.0877501532792823
+    },
+    {
+      "state": "9.0",
+      "households_assisted": 265849.90625,
+      "total_voucher_spending": 1027603648.0,
+      "avg_voucher_assisted": 3865.352783203125,
+      "share_assisted": 0.15984244000156927
+    },
+    {
+      "state": "44.0",
+      "households_assisted": 129186.3359375,
+      "total_voucher_spending": 963750464.0,
+      "avg_voucher_assisted": 7460.15771484375,
+      "share_assisted": 0.22777096007591993
+    },
+    {
+      "state": "22.0",
+      "households_assisted": 247640.0,
+      "total_voucher_spending": 923488384.0,
+      "avg_voucher_assisted": 3729.15673828125,
+      "share_assisted": 0.10236533831271011
+    },
+    {
+      "state": "29.0",
+      "households_assisted": 299612.65625,
+      "total_voucher_spending": 766001280.0,
+      "avg_voucher_assisted": 2556.638671875,
+      "share_assisted": 0.0967243066938157
+    },
+    {
+      "state": "27.0",
+      "households_assisted": 211910.90625,
+      "total_voucher_spending": 733385600.0,
+      "avg_voucher_assisted": 3460.820556640625,
+      "share_assisted": 0.07921899335561058
+    },
+    {
+      "state": "30.0",
+      "households_assisted": 54525.203125,
+      "total_voucher_spending": 498536576.0,
+      "avg_voucher_assisted": 9143.2314453125,
+      "share_assisted": 0.101502868632112
+    },
+    {
+      "state": "21.0",
+      "households_assisted": 124863.421875,
+      "total_voucher_spending": 455412704.0,
+      "avg_voucher_assisted": 3647.286865234375,
+      "share_assisted": 0.06077357608270499
+    },
+    {
+      "state": "35.0",
+      "households_assisted": 106460.1015625,
+      "total_voucher_spending": 439669952.0,
+      "avg_voucher_assisted": 4129.9033203125,
+      "share_assisted": 0.10706748873437205
+    },
+    {
+      "state": "2.0",
+      "households_assisted": 67697.375,
+      "total_voucher_spending": 412621120.0,
+      "avg_voucher_assisted": 6095.0830078125,
+      "share_assisted": 0.1930087220801844
+    },
+    {
+      "state": "5.0",
+      "households_assisted": 110681.8203125,
+      "total_voucher_spending": 396364384.0,
+      "avg_voucher_assisted": 3581.115478515625,
+      "share_assisted": 0.0881649012701575
+    },
+    {
+      "state": "31.0",
+      "households_assisted": 62882.26171875,
+      "total_voucher_spending": 358636256.0,
+      "avg_voucher_assisted": 5703.2978515625,
+      "share_assisted": 0.06251932142802993
+    },
+    {
+      "state": "10.0",
+      "households_assisted": 84301.890625,
+      "total_voucher_spending": 300000512.0,
+      "avg_voucher_assisted": 3558.64501953125,
+      "share_assisted": 0.17086986812037921
+    },
+    {
+      "state": "19.0",
+      "households_assisted": 148103.40625,
+      "total_voucher_spending": 272533440.0,
+      "avg_voucher_assisted": 1840.156494140625,
+      "share_assisted": 0.09119724028473082
+    },
+    {
+      "state": "23.0",
+      "households_assisted": 46738.9375,
+      "total_voucher_spending": 236950512.0,
+      "avg_voucher_assisted": 5069.65966796875,
+      "share_assisted": 0.06904262757190419
+    },
+    {
+      "state": "28.0",
+      "households_assisted": 131737.25,
+      "total_voucher_spending": 222323488.0,
+      "avg_voucher_assisted": 1687.628173828125,
+      "share_assisted": 0.0959165361641704
+    },
+    {
+      "state": "16.0",
+      "households_assisted": 68730.046875,
+      "total_voucher_spending": 188729152.0,
+      "avg_voucher_assisted": 2745.9482421875,
+      "share_assisted": 0.08179996927891361
+    },
+    {
+      "state": "54.0",
+      "households_assisted": 31095.654296875,
+      "total_voucher_spending": 164332768.0,
+      "avg_voucher_assisted": 5284.75048828125,
+      "share_assisted": 0.04036919188829348
+    },
+    {
+      "state": "38.0",
+      "households_assisted": 18822.296875,
+      "total_voucher_spending": 135631360.0,
+      "avg_voucher_assisted": 7205.8876953125,
+      "share_assisted": 0.048241997838730045
+    },
+    {
+      "state": "46.0",
+      "households_assisted": 51567.375,
+      "total_voucher_spending": 126436008.0,
+      "avg_voucher_assisted": 2451.8603515625,
+      "share_assisted": 0.11116265277188522
+    },
+    {
+      "state": "33.0",
+      "households_assisted": 66170.796875,
+      "total_voucher_spending": 71605040.0,
+      "avg_voucher_assisted": 1082.12451171875,
+      "share_assisted": 0.09295142777475178
+    },
+    {
+      "state": "56.0",
+      "households_assisted": 24661.927734375,
+      "total_voucher_spending": 53587748.0,
+      "avg_voucher_assisted": 2172.893798828125,
+      "share_assisted": 0.09443522696391718
+    },
+    {
+      "state": "50.0",
+      "households_assisted": 26290.38671875,
+      "total_voucher_spending": 27262270.0,
+      "avg_voucher_assisted": 1036.96728515625,
+      "share_assisted": 0.09000815622724499
+    }
+  ]
+}
