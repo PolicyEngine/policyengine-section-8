@@ -2,6 +2,9 @@
 
 Section 8 (Housing Choice Voucher) household calculator and microsimulation viewer, powered by [policyengine.py](https://github.com/PolicyEngine/policyengine).
 
+**Live:** https://policyengine-section-8.vercel.app
+**API:** https://policyengine--policyengine-section-8-api-fastapi-app.modal.run
+
 ## Architecture
 
 - **Frontend** (`frontend/`) — Vite + React, deployed on Vercel. Uses PolicyEngine design tokens. Two main views:
