@@ -1,0 +1,167 @@
+:root {
+  /* Primary teal */
+  --pe-color-primary-50: #e6fffa;
+  --pe-color-primary-400: #38b2ac;
+  --pe-color-primary-500: #319795;
+  --pe-color-primary-600: #2c7a7b;
+  --pe-color-primary-700: #285e61;
+  --pe-color-primary-800: #234e52;
+
+  /* Blue accent */
+  --pe-color-blue-500: #0ea5e9;
+  --pe-color-blue-700: #026aa2;
+
+  /* Gray */
+  --pe-color-gray-50: #f9fafb;
+  --pe-color-gray-100: #f2f4f7;
+  --pe-color-gray-200: #e2e8f0;
+  --pe-color-gray-500: #6b7280;
+  --pe-color-gray-600: #4b5563;
+  --pe-color-gray-700: #344054;
+
+  /* Semantic */
+  --pe-color-success: #22c55e;
+  --pe-color-error: #ef4444;
+  --pe-color-warning: #fec601;
+  --pe-color-info: #1890ff;
+
+  /* Text */
+  --pe-color-text-primary: #000000;
+  --pe-color-text-secondary: #5a5a5a;
+  --pe-color-text-tertiary: #9ca3af;
+
+  /* Background */
+  --pe-color-bg-primary: #ffffff;
+  --pe-color-bg-secondary: #f5f9ff;
+  --pe-color-bg-tertiary: #f1f5f9;
+
+  /* Fonts */
+  --pe-font-family-primary: "Inter", system-ui, -apple-system, Arial, sans-serif;
+  --pe-font-family-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Spacing */
+  --pe-space-xs: 4px;
+  --pe-space-sm: 8px;
+  --pe-space-md: 12px;
+  --pe-space-lg: 16px;
+  --pe-space-xl: 20px;
+  --pe-space-2xl: 24px;
+  --pe-space-3xl: 32px;
+  --pe-space-4xl: 48px;
+
+  /* Radius */
+  --pe-radius-sm: 4px;
+  --pe-radius-md: 6px;
+  --pe-radius-lg: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  font-family: var(--pe-font-family-primary);
+  color: var(--pe-color-text-primary);
+  background: var(--pe-color-bg-primary);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--pe-font-family-primary);
+  color: var(--pe-color-text-primary);
+  margin: 0 0 var(--pe-space-md);
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+a {
+  color: var(--pe-color-primary-500);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input,
+select {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--pe-color-gray-200);
+  border-radius: var(--pe-radius-md);
+  background: var(--pe-color-bg-primary);
+  color: var(--pe-color-text-primary);
+  width: 100%;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--pe-color-primary-500);
+  box-shadow: 0 0 0 3px rgba(49, 151, 149, 0.18);
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pe-color-text-secondary);
+  margin-bottom: 4px;
+}
+
+code,
+pre {
+  font-family: var(--pe-font-family-mono);
+}
+
+@keyframes pe-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pe-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: pe-spin 0.8s linear infinite;
+  vertical-align: -3px;
+  margin-right: 8px;
+}
+
+.pe-spinner--dark {
+  border-color: rgba(49, 151, 149, 0.25);
+  border-top-color: var(--pe-color-primary-500);
+}
