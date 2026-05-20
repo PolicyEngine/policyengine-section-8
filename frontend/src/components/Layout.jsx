@@ -1,7 +1,7 @@
 import React from "react";
 
-const LOGO_URL =
-  "https://raw.githubusercontent.com/PolicyEngine/policyengine-app-v2/main/app/public/assets/logos/policyengine/white.png";
+const LOGO_TEAL =
+  "https://raw.githubusercontent.com/PolicyEngine/policyengine-app-v2/main/app/public/assets/logos/policyengine/teal.png";
 
 export default function Layout({ tab, setTab, children }) {
   const tabs = [
@@ -13,9 +13,12 @@ export default function Layout({ tab, setTab, children }) {
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <header
         style={{
-          background: "var(--pe-color-primary-700)",
-          color: "#ffffff",
-          padding: "20px 32px",
+          borderBottom: "1px solid var(--pe-color-gray-200)",
+          position: "sticky",
+          top: 0,
+          zIndex: 50,
+          backdropFilter: "saturate(180%) blur(8px)",
+          backgroundColor: "rgba(255,255,255,0.92)",
         }}
       >
         <div
@@ -25,59 +28,91 @@ export default function Layout({ tab, setTab, children }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            padding: "16px 32px 0",
             gap: 24,
-            flexWrap: "wrap",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <img
-              src={LOGO_URL}
-              alt="PolicyEngine"
-              style={{ height: 32 }}
-            />
-            <div
+          <a
+            href="https://policyengine.org"
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              textDecoration: "none",
+            }}
+          >
+            <img src={LOGO_TEAL} alt="PolicyEngine" style={{ height: 24 }} />
+            <span
               style={{
-                width: 1,
-                height: 28,
-                background: "rgba(255,255,255,0.25)",
+                color: "var(--pe-color-gray-200)",
+                fontSize: 18,
+                fontWeight: 300,
+                userSelect: "none",
               }}
-            />
-            <h1
+            >
+              /
+            </span>
+            <span
               style={{
-                color: "#ffffff",
-                margin: 0,
-                fontSize: 20,
+                color: "var(--pe-color-text-primary)",
+                fontSize: 15,
                 fontWeight: 600,
                 letterSpacing: "-0.01em",
               }}
             >
               Section 8 calculator
-            </h1>
-          </div>
-          <nav style={{ display: "flex", gap: 4 }}>
-            {tabs.map((t) => {
-              const active = tab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setTab(t.id)}
-                  style={{
-                    background: active ? "#ffffff" : "transparent",
-                    color: active ? "var(--pe-color-primary-700)" : "#ffffff",
-                    border: "none",
-                    padding: "8px 16px",
-                    borderRadius: "var(--pe-radius-md)",
-                    fontSize: 14,
-                    fontWeight: 500,
-                    transition: "all 120ms",
-                  }}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </nav>
+            </span>
+          </a>
         </div>
+        <nav
+          style={{
+            maxWidth: 1200,
+            margin: "0 auto",
+            padding: "0 32px",
+            display: "flex",
+          }}
+        >
+          {tabs.map((t) => {
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  padding: "16px 4px",
+                  marginRight: 24,
+                  fontSize: 14,
+                  fontWeight: active ? 600 : 500,
+                  color: active
+                    ? "var(--pe-color-primary-600)"
+                    : "var(--pe-color-text-secondary)",
+                  borderBottom: `2px solid ${
+                    active ? "var(--pe-color-primary-500)" : "transparent"
+                  }`,
+                  marginBottom: -1,
+                  transition: "color 120ms, border-color 120ms",
+                  cursor: "pointer",
+                }}
+                onMouseEnter={(e) => {
+                  if (!active)
+                    e.currentTarget.style.color =
+                      "var(--pe-color-text-primary)";
+                }}
+                onMouseLeave={(e) => {
+                  if (!active)
+                    e.currentTarget.style.color =
+                      "var(--pe-color-text-secondary)";
+                }}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </nav>
       </header>
       <main
         style={{

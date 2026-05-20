@@ -40,7 +40,48 @@ export const hoverLabel = {
   bgcolor: palette.BG,
   bordercolor: palette.GRID,
   font: { family: chartFont.family, color: palette.TEXT_PRIMARY, size: 13 },
+  align: "left",
 };
+
+// Smooth transitions when data changes (year toggle, filter).
+export const transitionConfig = {
+  duration: 350,
+  easing: "cubic-in-out",
+};
+
+// Helpers for building dumbbell / slope charts (used for poverty impact).
+export function dumbbellTrace({ y, xStart, xEnd, name, colorStart, colorEnd, hoverStart, hoverEnd }) {
+  return [
+    // Connecting line behind the dots
+    {
+      type: "scatter",
+      mode: "lines",
+      x: xStart.flatMap((s, i) => [s, xEnd[i], null]),
+      y: y.flatMap((label) => [label, label, null]),
+      line: { color: palette.GRAY_LIGHT, width: 4 },
+      hoverinfo: "skip",
+      showlegend: false,
+    },
+    {
+      type: "scatter",
+      mode: "markers",
+      x: xStart,
+      y,
+      name: name?.start || "Start",
+      marker: { color: colorStart || palette.GRAY, size: 14, line: { width: 0 } },
+      hovertemplate: hoverStart || "%{y}: %{x:.2%}<extra>Without</extra>",
+    },
+    {
+      type: "scatter",
+      mode: "markers",
+      x: xEnd,
+      y,
+      name: name?.end || "End",
+      marker: { color: colorEnd || palette.PRIMARY, size: 14, line: { width: 0 } },
+      hovertemplate: hoverEnd || "%{y}: %{x:.2%}<extra>With</extra>",
+    },
+  ];
+}
 
 export const plotConfig = {
   displayModeBar: false,
