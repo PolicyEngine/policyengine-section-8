@@ -1,10 +1,108 @@
 """Section 8 household calculator API.
 
-Local: ``uvicorn app:api --port 8001 --reload``
+Local: ``uvicorn app:api --port 8009 --reload``
 Modal: ``modal deploy app.py``
 """
 
 from __future__ import annotations
+
+import os
+import warnings
+
+# Patch policyengine.py before the wrapper module is imported anywhere.
+# Two workarounds for known upstream issues:
+#   1. ``PolicyEngineUSLatest`` is a pydantic model with forward refs to
+#      ``Variable`` / ``Parameter`` etc. that don't resolve in subclasses on
+#      pydantic ≥2.8. We call ``model_rebuild()`` after importing those
+#      types into the subclass module's globals.
+#   2. ``certify_data_release_compatibility`` raises when the installed
+#      ``policyengine-us`` version is newer than the manifest pin. We need
+#      1.696.0 (national HUD FMR coverage) but the manifest pins 1.691.12
+#      (LA-only). The bypass env var skips that check with a warning.
+def _bootstrap_policyengine() -> None:
+    os.environ.setdefault("POLICYENGINE_BYPASS_CERTIFICATION", "1")
+
+    import importlib
+    import importlib.abc
+    import importlib.util
+    import sys
+
+    _MODEL_MOD = "policyengine.tax_benefit_models.us.model"
+    _MANIFEST_MOD = "policyengine.provenance.manifest"
+    _PATCH = (
+        "\nfrom policyengine.core import (\n"
+        "    Variable, Parameter, ParameterNode, ParameterValue,\n"
+        "    Region, RegionRegistry, Simulation,\n"
+        ")\nPolicyEngineUSLatest.model_rebuild()\n"
+    )
+
+    class _RewriteLoader(importlib.abc.Loader):
+        def __init__(self, spec, rewrite):
+            self._spec = spec
+            self._rewrite = rewrite
+
+        def create_module(self, spec):
+            return None
+
+        def exec_module(self, module):
+            with open(self._spec.origin, "r") as f:
+                source = f.read()
+            source = self._rewrite(source)
+            code = compile(source, self._spec.origin, "exec")
+            exec(code, module.__dict__)
+
+    def _patch_model_source(source: str) -> str:
+        target = "us_latest = PolicyEngineUSLatest()"
+        return source.replace(target, _PATCH + target, 1)
+
+    def _patch_manifest_source(source: str) -> str:
+        # Insert env-var bypass: if POLICYENGINE_BYPASS_CERTIFICATION=1,
+        # return None instead of raising. This survives older policyengine
+        # versions that don't have the bypass built in.
+        target = (
+            '    raise ValueError(\n'
+            '        "Data release manifest is not certified for the runtime model version "\n'
+            "        f\"{runtime_model_version} in country '{country_id}'.\"\n"
+            "    )"
+        )
+        replacement = (
+            "    import os, warnings\n"
+            "    if os.environ.get('POLICYENGINE_BYPASS_CERTIFICATION') == '1':\n"
+            "        warnings.warn(\n"
+            "            f'Bypassing data-release certification (model '\n"
+            "            f'{runtime_model_version} not certified for {country_id})',\n"
+            "            UserWarning, stacklevel=2,\n"
+            "        )\n"
+            "        return None\n"
+            + target
+        )
+        return source.replace(target, replacement, 1)
+
+    _REWRITES = {
+        _MODEL_MOD: _patch_model_source,
+        _MANIFEST_MOD: _patch_manifest_source,
+    }
+
+    class _Finder(importlib.abc.MetaPathFinder):
+        def find_spec(self, name, path, target=None):
+            rewrite = _REWRITES.get(name)
+            if rewrite is None:
+                return None
+            sys.meta_path.remove(self)
+            real_spec = importlib.util.find_spec(name)
+            sys.meta_path.insert(0, self)
+            if real_spec is None or real_spec.origin is None:
+                return None
+            real_spec.loader = _RewriteLoader(real_spec, rewrite)
+            return real_spec
+
+    # Install the hook *before* any policyengine.* import.
+    if not any(isinstance(f, _Finder) for f in sys.meta_path):
+        sys.meta_path.insert(0, _Finder())
+
+
+_bootstrap_policyengine()
+
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -230,17 +328,23 @@ try:
         modal.Image.debian_slim(python_version="3.11")
         .pip_install(
             "policyengine==4.8.0",
-            "policyengine-us==1.691.12",
-            "policyengine-core==3.26.1",
+            "policyengine-us==1.696.0",
+            "policyengine-core>=3.26.1",
             "fastapi==0.115.0",
             "pydantic>=2.10",
             "uvicorn",
         )
+        .env({"POLICYENGINE_BYPASS_CERTIFICATION": "1"})
     )
 
     modal_app = modal.App("policyengine-section-8-api", image=image)
 
-    @modal_app.function(cpu=2, memory=4096, min_containers=0, scaledown_window=300)
+    @modal_app.function(
+        cpu=2,
+        memory=4096,
+        min_containers=0,
+        scaledown_window=300,
+    )
     @modal.asgi_app()
     def fastapi_app():
         return build_api()
