@@ -1,18 +1,38 @@
-import React, { useEffect, useState } from "react";
-import Plot from "react-plotly.js";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  ComposedChart,
+  Bar,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
+import {
+  ComposableMap,
+  Geographies,
+  Geography,
+} from "react-simple-maps";
+import { scaleLinear } from "d3-scale";
+
 import { loadMicrosim, loadMicrosimIndex } from "../lib/api";
 import { FIPS_TO_STATE, STATE_NAME } from "../lib/states";
 import {
   palette,
-  chartLayout,
-  plotConfig,
-  transitionConfig,
-  dumbbellTrace,
+  axisStyle,
+  gridStyle,
+  tooltipStyle,
+  FONT_FAMILY,
   fmt,
 } from "../lib/chartTheme";
 
+const US_TOPO =
+  "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json";
+
 const CHART_HEIGHT = 360;
-const MAP_HEIGHT = 480;
+const MAP_HEIGHT = 460;
 
 export default function MicrosimPage() {
   const [years, setYears] = useState([]);
@@ -57,21 +77,21 @@ export default function MicrosimPage() {
       <Section
         eyebrow="Distributional impact"
         title="Who would benefit"
-        subtitle="The bottom three deciles of the income distribution account for the majority of voucher recipients."
+        subtitle="The bottom three deciles of net income receive the majority of voucher dollars."
       >
         <DecileChart deciles={data.deciles} />
       </Section>
       <Section
         eyebrow="Poverty impact"
         title="Section 8 lifts millions out of poverty"
-        subtitle="Counterfactual: removing vouchers from baseline net income. Distance between the dots shows the percentage-point reduction."
+        subtitle="Counterfactual: net income recomputed with HAP removed. Percentage-point change in the Supplemental Poverty Measure rate."
       >
-        <PovertyImpact poverty={data.poverty} />
+        <PovertyCards poverty={data.poverty} />
       </Section>
       <Section
         eyebrow="Geography"
         title="State-level spending"
-        subtitle="Total federal voucher dollars by state — driven by population, income distribution, and local Fair Market Rents."
+        subtitle="Total federal voucher dollars by state, driven by population, income distribution, and local Fair Market Rents."
       >
         <StateMap states={data.states} />
       </Section>
@@ -82,7 +102,7 @@ export default function MicrosimPage() {
 // =================== sections ===================
 
 function Hero({ data, year, years, setYear }) {
-  const { aggregate, poverty } = data;
+  const { aggregate } = data;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div
@@ -121,7 +141,7 @@ function Hero({ data, year, years, setYear }) {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
           gap: 12,
         }}
       >
@@ -137,20 +157,9 @@ function Hero({ data, year, years, setYear }) {
           sub={`Avg ${fmt.currency0(aggregate.avg_voucher_assisted)} per year`}
         />
         <HeroStat
-          label="SPM poverty reduction"
-          value={`−${fmt.pct1(poverty.poverty_rate_reduction)}`}
-          sub={`${fmt.pct1(poverty.poverty_rate_no_voucher)} → ${fmt.pct1(
-            poverty.poverty_rate_baseline,
-          )}`}
-          direction="down"
-        />
-        <HeroStat
-          label="Deep poverty reduction"
-          value={`−${fmt.pct1(poverty.deep_poverty_reduction)}`}
-          sub={`${fmt.pct1(poverty.deep_poverty_no_voucher)} → ${fmt.pct1(
-            poverty.deep_poverty_baseline,
-          )}`}
-          direction="down"
+          label="Average voucher"
+          value={fmt.currency0(aggregate.avg_voucher_assisted)}
+          sub="Per assisted household"
         />
       </div>
     </div>
@@ -158,193 +167,294 @@ function Hero({ data, year, years, setYear }) {
 }
 
 function DecileChart({ deciles }) {
-  const xs = deciles.map((d) => `D${d.decile}`);
-  const data = [
-    {
-      type: "bar",
-      x: xs,
-      y: deciles.map((d) => d.avg_voucher),
-      name: "Average voucher",
-      marker: { color: palette.PRIMARY, line: { width: 0 } },
-      hovertemplate:
-        "<b>Decile %{x}</b><br>Average voucher: <b>%{y:$,.0f}</b><extra></extra>",
-      yaxis: "y",
-    },
-    {
-      type: "scatter",
-      mode: "lines+markers",
-      x: xs,
-      y: deciles.map((d) => d.share_assisted * 100),
-      name: "Share assisted",
-      yaxis: "y2",
-      line: { color: palette.BLUE, width: 2.5, shape: "spline", smoothing: 0.6 },
-      marker: {
-        color: palette.BLUE,
-        size: 7,
-        line: { color: palette.BG, width: 2 },
-      },
-      hovertemplate:
-        "<b>Decile %{x}</b><br>Share assisted: <b>%{y:.1f}%</b><extra></extra>",
-    },
-  ];
-  const layout = chartLayout({
-    xTitle: "Net-income decile",
-    yTitle: "Average annual voucher",
-    yFormat: "currency",
-    showLegend: true,
-  });
-  layout.yaxis2 = {
-    overlaying: "y",
-    side: "right",
-    title: { text: "Share of decile assisted", standoff: 12 },
-    tickformat: ".0f",
-    ticksuffix: "%",
-    showgrid: false,
-    tickfont: { family: "Inter", size: 12, color: palette.TEXT_SECONDARY },
-    titlefont: { family: "Inter", size: 13, color: palette.TEXT_SECONDARY },
-    rangemode: "tozero",
-    zeroline: false,
-  };
-  layout.hovermode = "x unified";
-  layout.transition = transitionConfig;
-  layout.margin = { l: 64, r: 60, t: 20, b: 60 };
+  const data = deciles.map((d) => ({
+    decile: `D${d.decile}`,
+    voucher: Math.round(d.avg_voucher),
+    sharePct: d.share_assisted * 100,
+  }));
+
+  const fmtDollar = (n) =>
+    n >= 1000 ? `$${Math.round(n / 100) / 10}k` : `$${Math.round(n)}`;
 
   return (
-    <Plot
-      data={data}
-      layout={layout}
-      config={plotConfig}
-      useResizeHandler
-      style={{ width: "100%", height: CHART_HEIGHT }}
-    />
+    <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
+      <ComposedChart
+        data={data}
+        margin={{ top: 16, right: 32, bottom: 16, left: 8 }}
+      >
+        <CartesianGrid {...gridStyle} vertical={false} />
+        <XAxis
+          dataKey="decile"
+          tickLine={false}
+          axisLine={false}
+          tick={axisStyle}
+          tickMargin={8}
+        />
+        <YAxis
+          yAxisId="left"
+          tickLine={false}
+          axisLine={false}
+          tick={axisStyle}
+          tickFormatter={fmtDollar}
+          width={60}
+          label={{
+            value: "Average voucher",
+            angle: -90,
+            position: "insideLeft",
+            offset: 10,
+            style: { fontSize: 12, fill: palette.TEXT_SECONDARY, fontFamily: FONT_FAMILY },
+          }}
+        />
+        <YAxis
+          yAxisId="right"
+          orientation="right"
+          tickLine={false}
+          axisLine={false}
+          tick={axisStyle}
+          tickFormatter={(v) => `${Math.round(v)}%`}
+          width={50}
+          label={{
+            value: "Share assisted",
+            angle: 90,
+            position: "insideRight",
+            offset: 10,
+            style: { fontSize: 12, fill: palette.TEXT_SECONDARY, fontFamily: FONT_FAMILY },
+          }}
+        />
+        <Tooltip
+          {...tooltipStyle}
+          formatter={(value, name) =>
+            name === "Average voucher"
+              ? fmt.currency0(value)
+              : fmt.pct1(value / 100)
+          }
+        />
+        <Legend
+          verticalAlign="top"
+          height={32}
+          iconType="circle"
+          wrapperStyle={{
+            fontFamily: FONT_FAMILY,
+            fontSize: 13,
+            color: palette.TEXT_SECONDARY,
+          }}
+        />
+        <Bar
+          yAxisId="left"
+          dataKey="voucher"
+          name="Average voucher"
+          fill={palette.PRIMARY}
+          radius={[4, 4, 0, 0]}
+          maxBarSize={48}
+          animationDuration={500}
+        />
+        <Line
+          yAxisId="right"
+          type="monotone"
+          dataKey="sharePct"
+          name="Share assisted"
+          stroke={palette.BLUE}
+          strokeWidth={2.5}
+          dot={{ r: 4, fill: palette.BLUE, strokeWidth: 2, stroke: palette.BG }}
+          activeDot={{ r: 6 }}
+          animationDuration={500}
+        />
+      </ComposedChart>
+    </ResponsiveContainer>
   );
 }
 
-function PovertyImpact({ poverty }) {
-  const labels = ["SPM poverty", "Deep poverty"];
-  const xStart = [
-    poverty.poverty_rate_no_voucher,
-    poverty.deep_poverty_no_voucher,
+function PovertyCards({ poverty }) {
+  const items = [
+    {
+      label: "SPM poverty",
+      delta: poverty.poverty_rate_reduction,
+      before: poverty.poverty_rate_no_voucher,
+      after: poverty.poverty_rate_baseline,
+    },
+    {
+      label: "Deep poverty",
+      delta: poverty.deep_poverty_reduction,
+      before: poverty.deep_poverty_no_voucher,
+      after: poverty.deep_poverty_baseline,
+    },
   ];
-  const xEnd = [poverty.poverty_rate_baseline, poverty.deep_poverty_baseline];
-
-  const traces = dumbbellTrace({
-    y: labels,
-    xStart,
-    xEnd,
-    name: { start: "Without Section 8", end: "With universal Section 8" },
-    colorStart: palette.GRAY,
-    colorEnd: palette.PRIMARY,
-    hoverStart:
-      "<b>%{y}</b><br>Without Section 8: <b>%{x:.2%}</b><extra></extra>",
-    hoverEnd:
-      "<b>%{y}</b><br>With universal Section 8: <b>%{x:.2%}</b><extra></extra>",
-  });
-
-  const annotations = labels.map((label, i) => ({
-    x: (xStart[i] + xEnd[i]) / 2,
-    y: label,
-    text: `↓ ${fmt.pct1(xStart[i] - xEnd[i])}`,
-    showarrow: false,
-    bgcolor: palette.BG,
-    bordercolor: palette.PRIMARY,
-    borderwidth: 1,
-    borderpad: 4,
-    font: { family: "Inter", size: 12, color: palette.PRIMARY_DARK },
-    yshift: -24,
-  }));
-
-  const layout = chartLayout({
-    xFormat: "percent",
-    showLegend: true,
-    margin: { l: 130, r: 40, t: 20, b: 60 },
-  });
-  layout.xaxis.range = [0, Math.max(...xStart) * 1.15];
-  layout.yaxis.automargin = true;
-  layout.yaxis.categoryorder = "array";
-  layout.yaxis.categoryarray = [...labels].reverse();
-  layout.annotations = annotations;
-  layout.transition = transitionConfig;
-
   return (
-    <Plot
-      data={traces}
-      layout={layout}
-      config={plotConfig}
-      useResizeHandler
-      style={{ width: "100%", height: 260 }}
-    />
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+        gap: 16,
+      }}
+    >
+      {items.map((it) => (
+        <div
+          key={it.label}
+          style={{
+            border: "1px solid var(--pe-color-gray-200)",
+            background: "var(--pe-color-primary-50)",
+            borderColor: "var(--pe-color-primary-400)",
+            borderRadius: "var(--pe-radius-lg)",
+            padding: 24,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 12,
+              fontWeight: 500,
+              color: "var(--pe-color-text-secondary)",
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+            }}
+          >
+            {it.label}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              gap: 8,
+              marginTop: 8,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 22,
+                color: "var(--pe-color-primary-500)",
+                fontWeight: 600,
+              }}
+            >
+              ↓
+            </span>
+            <span
+              style={{
+                fontSize: 40,
+                fontWeight: 700,
+                color: "var(--pe-color-primary-700)",
+                letterSpacing: "-0.025em",
+                lineHeight: 1,
+              }}
+            >
+              {fmt.pct1(it.delta)}
+            </span>
+            <span
+              style={{
+                fontSize: 14,
+                color: "var(--pe-color-text-secondary)",
+                fontWeight: 500,
+              }}
+            >
+              reduction
+            </span>
+          </div>
+          <div
+            style={{
+              fontSize: 13,
+              color: "var(--pe-color-text-secondary)",
+              marginTop: 8,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {fmt.pct2(it.before)} <span style={{ opacity: 0.6 }}>→</span>{" "}
+            <b style={{ color: "var(--pe-color-text-primary)", fontWeight: 600 }}>
+              {fmt.pct2(it.after)}
+            </b>
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
 function StateMap({ states }) {
-  const sorted = [...states].sort(
-    (a, b) => b.total_voucher_spending - a.total_voucher_spending,
-  );
-  const locations = sorted.map(
-    (s) => FIPS_TO_STATE[String(parseInt(s.state, 10))],
-  );
-  const labels = sorted.map((s) => {
-    const code = FIPS_TO_STATE[String(parseInt(s.state, 10))];
-    return STATE_NAME[code] || code || s.state;
-  });
-  const text = sorted.map(
-    (s, i) =>
-      `<b>${labels[i]}</b><br>Spending: <b>${fmt.currency0(
-        s.total_voucher_spending,
-      )}</b><br>Households assisted: ${fmt.compact(
-        s.households_assisted,
-      )}<br>Avg voucher: ${fmt.currency0(s.avg_voucher_assisted)}`,
+  const sorted = useMemo(
+    () => [...states].sort((a, b) => b.total_voucher_spending - a.total_voucher_spending),
+    [states],
   );
 
-  const data = [
-    {
-      type: "choropleth",
-      locationmode: "USA-states",
-      locations,
-      z: sorted.map((s) => s.total_voucher_spending / 1e9),
-      text,
-      hovertemplate: "%{text}<extra></extra>",
-      colorscale: [
-        [0, "#F9FAFB"],
-        [0.25, "#E6FFFA"],
-        [0.6, palette.PRIMARY],
-        [1, palette.PRIMARY_DARK],
-      ],
-      marker: { line: { color: palette.GRID, width: 0.5 } },
-      colorbar: {
-        title: {
-          text: "$ billions",
-          font: { family: "Inter", size: 12, color: palette.TEXT_SECONDARY },
-        },
-        tickfont: { family: "Inter", size: 11, color: palette.TEXT_SECONDARY },
-        tickformat: ".1f",
-        thickness: 10,
-        len: 0.7,
-        outlinewidth: 0,
-        x: 1,
-        xpad: 0,
-      },
-    },
-  ];
-  const layout = chartLayout({
-    geo: { scope: "usa", projection: { type: "albers usa" } },
-  });
-  layout.transition = transitionConfig;
+  // Lookup by 2-digit state FIPS string (us-atlas uses padded FIPS).
+  const byFips = useMemo(() => {
+    const m = new Map();
+    for (const s of states) {
+      m.set(String(parseInt(s.state, 10)).padStart(2, "0"), s);
+    }
+    return m;
+  }, [states]);
+
+  const maxSpending = useMemo(
+    () => Math.max(...states.map((s) => s.total_voucher_spending)),
+    [states],
+  );
+  const colorScale = useMemo(
+    () =>
+      scaleLinear()
+        .domain([0, maxSpending * 0.15, maxSpending * 0.5, maxSpending])
+        .range([
+          palette.GRAY_50,
+          palette.PRIMARY_50,
+          palette.PRIMARY,
+          palette.PRIMARY_DARK,
+        ])
+        .clamp(true),
+    [maxSpending],
+  );
+
+  const [hover, setHover] = useState(null);
 
   return (
     <>
-      <Plot
-        data={data}
-        layout={layout}
-        config={plotConfig}
-        useResizeHandler
-        style={{ width: "100%", height: MAP_HEIGHT }}
-      />
+      <div style={{ position: "relative" }}>
+        <ComposableMap
+          projection="geoAlbersUsa"
+          projectionConfig={{ scale: 1100 }}
+          width={980}
+          height={MAP_HEIGHT}
+          style={{ width: "100%", height: "auto" }}
+        >
+          <Geographies geography={US_TOPO}>
+            {({ geographies }) =>
+              geographies.map((geo) => {
+                const fips = String(geo.id).padStart(2, "0");
+                const row = byFips.get(fips);
+                const v = row?.total_voucher_spending ?? 0;
+                const fill = row ? colorScale(v) : palette.GRAY_50;
+                return (
+                  <Geography
+                    key={geo.rsmKey}
+                    geography={geo}
+                    onMouseEnter={() => setHover(row || null)}
+                    onMouseLeave={() => setHover(null)}
+                    style={{
+                      default: {
+                        fill,
+                        stroke: palette.GRID,
+                        strokeWidth: 0.5,
+                        outline: "none",
+                        transition: "fill 160ms",
+                      },
+                      hover: {
+                        fill: palette.PRIMARY_DARK,
+                        stroke: palette.BG,
+                        strokeWidth: 1,
+                        outline: "none",
+                        cursor: "pointer",
+                      },
+                      pressed: { outline: "none" },
+                    }}
+                  />
+                );
+              })
+            }
+          </Geographies>
+        </ComposableMap>
+        <MapTooltip row={hover} />
+        <MapLegend max={maxSpending} colorScale={colorScale} />
+      </div>
+
       <table
         style={{
           width: "100%",
-          marginTop: 16,
+          marginTop: 24,
           fontSize: 14,
           borderCollapse: "collapse",
         }}
@@ -358,20 +468,114 @@ function StateMap({ states }) {
           </tr>
         </thead>
         <tbody>
-          {sorted.slice(0, 15).map((s, i) => (
-            <tr
-              key={s.state}
-              style={{ borderBottom: "1px solid var(--pe-color-gray-200)" }}
-            >
-              <td style={td}>{labels[i]}</td>
-              <td style={tdRight}>{fmt.currency0(s.total_voucher_spending)}</td>
-              <td style={tdRight}>{fmt.compact(s.households_assisted)}</td>
-              <td style={tdRight}>{fmt.currency0(s.avg_voucher_assisted)}</td>
-            </tr>
-          ))}
+          {sorted.slice(0, 15).map((s) => {
+            const code = FIPS_TO_STATE[String(parseInt(s.state, 10))];
+            const label = STATE_NAME[code] || code || s.state;
+            return (
+              <tr
+                key={s.state}
+                style={{ borderBottom: "1px solid var(--pe-color-gray-200)" }}
+              >
+                <td style={td}>{label}</td>
+                <td style={tdRight}>
+                  {fmt.currency0(s.total_voucher_spending)}
+                </td>
+                <td style={tdRight}>{fmt.compact(s.households_assisted)}</td>
+                <td style={tdRight}>{fmt.currency0(s.avg_voucher_assisted)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </>
+  );
+}
+
+function MapTooltip({ row }) {
+  if (!row) return null;
+  const code = FIPS_TO_STATE[String(parseInt(row.state, 10))];
+  const label = STATE_NAME[code] || code || row.state;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 12,
+        left: 12,
+        background: palette.BG,
+        border: `1px solid ${palette.GRID}`,
+        borderRadius: 6,
+        boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+        padding: "10px 14px",
+        fontSize: 13,
+        fontFamily: FONT_FAMILY,
+        color: palette.TEXT_PRIMARY,
+        minWidth: 220,
+        pointerEvents: "none",
+      }}
+    >
+      <div style={{ fontWeight: 600, marginBottom: 4 }}>{label}</div>
+      <Row k="Spending" v={fmt.currency0(row.total_voucher_spending)} bold />
+      <Row k="Households assisted" v={fmt.compact(row.households_assisted)} />
+      <Row k="Avg voucher" v={fmt.currency0(row.avg_voucher_assisted)} />
+    </div>
+  );
+}
+
+function Row({ k, v, bold }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        gap: 16,
+        padding: "2px 0",
+      }}
+    >
+      <span style={{ color: palette.TEXT_SECONDARY }}>{k}</span>
+      <span style={{ fontWeight: bold ? 600 : 400 }}>{v}</span>
+    </div>
+  );
+}
+
+function MapLegend({ max, colorScale }) {
+  const stops = [0, 0.25, 0.5, 0.75, 1];
+  return (
+    <div
+      style={{
+        position: "absolute",
+        bottom: 12,
+        right: 12,
+        background: "rgba(255,255,255,0.92)",
+        backdropFilter: "blur(4px)",
+        border: `1px solid ${palette.GRID}`,
+        borderRadius: 6,
+        padding: "10px 12px",
+        fontSize: 11,
+        fontFamily: FONT_FAMILY,
+        color: palette.TEXT_SECONDARY,
+        display: "flex",
+        flexDirection: "column",
+        gap: 6,
+      }}
+    >
+      <div style={{ fontWeight: 600, color: palette.TEXT_PRIMARY }}>
+        Federal spending
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <span>$0</span>
+        <div
+          style={{
+            width: 120,
+            height: 8,
+            borderRadius: 4,
+            background: `linear-gradient(to right, ${stops
+              .map((s) => colorScale(s * max))
+              .join(", ")})`,
+          }}
+        />
+        <span>{fmt.compact(max / 1e9)}B</span>
+      </div>
+    </div>
   );
 }
 
@@ -417,9 +621,7 @@ function Eyebrow({ children }) {
   );
 }
 
-function HeroStat({ label, value, sub, accent, direction }) {
-  const arrow =
-    direction === "down" ? "↓" : direction === "up" ? "↑" : null;
+function HeroStat({ label, value, sub, accent }) {
   return (
     <div
       style={{
@@ -447,7 +649,7 @@ function HeroStat({ label, value, sub, accent, direction }) {
           fontSize: 12,
           fontWeight: 500,
           color: "var(--pe-color-text-secondary)",
-          marginBottom: 4,
+          marginBottom: 6,
         }}
       >
         {label}
@@ -458,21 +660,11 @@ function HeroStat({ label, value, sub, accent, direction }) {
           fontWeight: 600,
           color: accent
             ? "var(--pe-color-primary-700)"
-            : direction === "down"
-              ? "var(--pe-color-primary-600)"
-              : "var(--pe-color-text-primary)",
+            : "var(--pe-color-text-primary)",
           letterSpacing: "-0.02em",
           lineHeight: 1.1,
-          display: "flex",
-          alignItems: "baseline",
-          gap: 6,
         }}
       >
-        {arrow && (
-          <span style={{ fontSize: 18, color: "var(--pe-color-primary-500)" }}>
-            {arrow}
-          </span>
-        )}
         {value}
       </div>
       {sub && (
@@ -480,7 +672,7 @@ function HeroStat({ label, value, sub, accent, direction }) {
           style={{
             color: "var(--pe-color-text-secondary)",
             fontSize: 12,
-            marginTop: 4,
+            marginTop: 6,
           }}
         >
           {sub}
