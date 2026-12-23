@@ -1,0 +1,23 @@
+name: API tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # The packages app.py's Modal image installs, plus what the tests need.
+      - run: pip install policyengine==4.8.0 policyengine-us==1.696.0 "policyengine-core>=3.26.1" fastapi==0.115.0 "pydantic>=2.10" uvicorn modal==1.6.4 httpx pytest
+      - run: python -m pytest tests
