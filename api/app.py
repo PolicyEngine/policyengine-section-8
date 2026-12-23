@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import warnings
+from pathlib import Path
 
 # Patch policyengine.py before the wrapper module is imported anywhere.
 # Two workarounds for known upstream issues:
@@ -105,9 +106,14 @@ _bootstrap_policyengine()
 
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal, Optional
+
+from number_inputs import read_number_inputs
 
 
 # Mapping from hud_income_level enum index -> label
@@ -142,6 +148,8 @@ INCOME_LEVEL_LABELS = {
 
 
 class Person(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     age: int = Field(..., ge=0, le=120)
     employment_income: float = 0
     is_head: bool = False
@@ -150,6 +158,8 @@ class Person(BaseModel):
 
 
 class CalculateRequest(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     year: int = 2026
     state_code: str
     county_fips: Optional[str] = Field(
@@ -188,6 +198,18 @@ class CalculateResponse(BaseModel):
 # -------------------- FastAPI app factory --------------------
 
 
+def read_household(kwargs: dict, system) -> dict:
+    """Return calculate_household's arguments with number inputs as numbers."""
+    household = {
+        name: kwargs[name]
+        for name in ("household", "spm_unit", "tax_unit")
+        if name in kwargs
+    }
+    household["people"] = dict(enumerate(kwargs["people"]))
+    household = read_number_inputs(household, system)
+    return kwargs | household | {"people": list(household["people"].values())}
+
+
 def build_api() -> FastAPI:
     api = FastAPI(title="PolicyEngine Section 8 API")
     api.add_middleware(
@@ -196,6 +218,19 @@ def build_api() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @api.exception_handler(RequestValidationError)
+    async def refuse_request(request, error):
+        """FastAPI's own 422, without the inputs when JSON can't hold one of
+        them, such as NaN."""
+        try:
+            return await request_validation_exception_handler(request, error)
+        except ValueError:
+            detail = [
+                {key: item[key] for key in ("type", "loc", "msg")}
+                for item in error.errors()
+            ]
+            return JSONResponse(status_code=422, content={"detail": detail})
 
     @api.get("/")
     def root():
@@ -208,6 +243,7 @@ def build_api() -> FastAPI:
     @api.post("/calculate", response_model=CalculateResponse)
     def calculate(req: CalculateRequest):
         from policyengine.tax_benefit_models.us import calculate_household
+        from policyengine_us import Simulation
 
         if not any(p.is_head for p in req.people):
             raise HTTPException(
@@ -269,6 +305,9 @@ def build_api() -> FastAPI:
             kwargs["tax_unit"] = {"filing_status": req.filing_status}
 
         try:
+            kwargs = read_household(
+                kwargs, Simulation.default_tax_benefit_system_instance
+            )
             r = calculate_household(**kwargs)
         except Exception as e:  # surface model errors as 400 rather than 500
             raise HTTPException(status_code=400, detail=str(e))
@@ -326,15 +365,11 @@ try:
 
     image = (
         modal.Image.debian_slim(python_version="3.11")
-        .pip_install(
-            "policyengine==4.8.0",
-            "policyengine-us==1.696.0",
-            "policyengine-core>=3.26.1",
-            "fastapi==0.115.0",
-            "pydantic>=2.10",
-            "uvicorn",
+        .pip_install_from_requirements(
+            str(Path(__file__).with_name("modal-requirements.txt"))
         )
         .env({"POLICYENGINE_BYPASS_CERTIFICATION": "1"})
+        .add_local_python_source("number_inputs")
     )
 
     # Modal CLI expects the App to be assigned to ``app``.
