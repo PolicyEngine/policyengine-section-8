@@ -18,8 +18,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      # The packages app.py's Modal image installs, plus what the tests need.
-      # PyPI no longer has policyengine-us 1.696.0, so this installs its release commit, with
-      # the policyengine-core release that was newest when the server was deployed.
-      - run: pip install policyengine==4.8.0 "policyengine-us @ https://github.com/PolicyEngine/policyengine-us/archive/d1e92b483b9992e515a36651fa43521c3fbe5990.zip" policyengine-core==3.26.10 fastapi==0.115.0 "pydantic>=2.10" uvicorn modal==1.6.4 httpx pytest
+      - run: pip install -r modal-requirements.txt modal==1.6.4
       - run: python -m pytest tests

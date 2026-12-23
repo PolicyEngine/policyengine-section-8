@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import warnings
+from pathlib import Path
 
 # Patch policyengine.py before the wrapper module is imported anywhere.
 # Two workarounds for known upstream issues:
@@ -364,13 +365,8 @@ try:
 
     image = (
         modal.Image.debian_slim(python_version="3.11")
-        .pip_install(
-            "policyengine==4.8.0",
-            "policyengine-us==1.696.0",
-            "policyengine-core>=3.26.1",
-            "fastapi==0.115.0",
-            "pydantic>=2.10",
-            "uvicorn",
+        .pip_install_from_requirements(
+            str(Path(__file__).with_name("modal-requirements.txt"))
         )
         .env({"POLICYENGINE_BYPASS_CERTIFICATION": "1"})
         .add_local_python_source("number_inputs")

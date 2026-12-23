@@ -1,0 +1,151 @@
+[
+  {
+    "request": {
+      "year": 2026,
+      "state_code": "CA",
+      "county_fips": "06037",
+      "filing_status": "HEAD_OF_HOUSEHOLD",
+      "rent": 24000,
+      "utilities": 1200,
+      "people": [
+        {
+          "age": 34,
+          "employment_income": 28000,
+          "is_head": true
+        },
+        {
+          "age": 6,
+          "employment_income": 0,
+          "is_dependent": true
+        }
+      ]
+    },
+    "response": {
+      "eligible": true,
+      "income_level": "Extremely low income (\u226430% AMI)",
+      "voucher_annual": 13824.0,
+      "voucher_monthly": 1152.0,
+      "ttp_annual": 8256.0,
+      "ttp_monthly": 688.0,
+      "fair_market_rent_annual": 22272.0,
+      "fair_market_rent_monthly": 1856.0,
+      "payment_standard_annual": 22080.0,
+      "payment_standard_monthly": 1840.0,
+      "gross_rent_annual": 24000.0,
+      "adjusted_income": 27520.0,
+      "annual_income": 28000.0,
+      "coverage_notice": null
+    }
+  },
+  {
+    "request": {
+      "year": 2026,
+      "state_code": "TX",
+      "county_fips": "48201",
+      "filing_status": "SINGLE",
+      "rent": 13200,
+      "people": [
+        {
+          "age": 70,
+          "employment_income": 9000,
+          "is_head": true
+        }
+      ]
+    },
+    "response": {
+      "eligible": true,
+      "income_level": "Extremely low income (\u226430% AMI)",
+      "voucher_annual": 8238.599609375,
+      "voucher_monthly": 686.5499674479166,
+      "ttp_annual": 4961.400390625,
+      "ttp_monthly": 413.4500325520833,
+      "fair_market_rent_annual": 14712.0,
+      "fair_market_rent_monthly": 1226.0,
+      "payment_standard_annual": 14712.0,
+      "payment_standard_monthly": 1226.0,
+      "gross_rent_annual": 13200.0,
+      "adjusted_income": 16538.0,
+      "annual_income": 16938.0,
+      "coverage_notice": null
+    }
+  },
+  {
+    "request": {
+      "year": 2026,
+      "state_code": "NY",
+      "county_fips": "36061",
+      "filing_status": "JOINT",
+      "rent": 30000,
+      "people": [
+        {
+          "age": 40,
+          "employment_income": 30000,
+          "is_head": true
+        },
+        {
+          "age": 38,
+          "employment_income": 15000,
+          "is_spouse": true
+        },
+        {
+          "age": 10,
+          "employment_income": 0,
+          "is_dependent": true
+        },
+        {
+          "age": 3,
+          "employment_income": 0,
+          "is_dependent": true
+        }
+      ]
+    },
+    "response": {
+      "eligible": true,
+      "income_level": "Extremely low income (\u226430% AMI)",
+      "voucher_annual": 13583.9990234375,
+      "voucher_monthly": 1131.9999186197917,
+      "ttp_annual": 13212.0009765625,
+      "ttp_monthly": 1101.0000813802083,
+      "fair_market_rent_annual": 26796.0,
+      "fair_market_rent_monthly": 2233.0,
+      "payment_standard_annual": 26796.0,
+      "payment_standard_monthly": 2233.0,
+      "gross_rent_annual": 30000.0,
+      "adjusted_income": 44040.0,
+      "annual_income": 45000.0,
+      "coverage_notice": null
+    }
+  },
+  {
+    "request": {
+      "year": 2026,
+      "state_code": "OH",
+      "county_fips": "39049",
+      "filing_status": "SINGLE",
+      "rent": 14400,
+      "people": [
+        {
+          "age": 45,
+          "employment_income": 90000,
+          "is_head": true
+        }
+      ]
+    },
+    "response": {
+      "eligible": false,
+      "income_level": "Above moderate income",
+      "voucher_annual": 0.0,
+      "voucher_monthly": 0.0,
+      "ttp_annual": 27000.001953125,
+      "ttp_monthly": 2250.0001627604165,
+      "fair_market_rent_annual": 13248.0,
+      "fair_market_rent_monthly": 1104.0,
+      "payment_standard_annual": 13248.0,
+      "payment_standard_monthly": 1104.0,
+      "gross_rent_annual": 14400.0,
+      "adjusted_income": 90000.0,
+      "annual_income": 90000.0,
+      "coverage_notice": null
+    }
+  }
+]
